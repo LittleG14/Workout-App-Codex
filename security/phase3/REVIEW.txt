@@ -1,0 +1,97 @@
+SWOLE HOUSE     |     PHASE 3 SECURITY REVIEW     |     17 DEC 2026
+
+Decision requested
+Approve or revise the proposed access model. No production action is included.
+These files are deliberately outside automatic migration directories.
+
+Evidence and scope
+Apple lists 1.0.0 (25) as Testing for Team (Expo) and Swole House Beta Testers.
+EAS source 8ee0158 points to Forge App for Auth and Replit for the application API.
+Replit uses a separate PostgreSQL connection (server/db.ts). Verify that endpoint
+and runtime role before applying. The mobile catalog commit 915e535 can wait.
+The local source bundle is separate from any database backup.
+
+In Phase 2 the enabled Data API exposed all three tables, with broad anon and
+authenticated grants. Feedback (including email and free text) and custom_exercises
+had RLS off. Workouts had RLS on with no policies. This establishes exposure risk.
+It does not establish unauthorized access. Preserve available gateway and database
+audit logs now and review unexpected requests to the affected tables, including
+reads and changes. Limit access to logs, avoid exporting sensitive contents, and
+involve counsel if findings warrant. Short log retention can limit conclusions.
+
+Proposed first action
+Enable RLS on all three tables and remove PUBLIC, anon and authenticated table
+privileges, including TRUNCATE. Keep zero direct client policies. Express currently
+verifies Supabase sessions and filters by user_id (server/auth.ts, routes.ts and
+storage.ts). This keeps that API as the access path, including admin feedback.
+Auth, equipment metadata, user data, table shapes and service_role grants are
+untouched. The privileged server remains responsible for enforcing ownership.
+Future user-scoped Edge Functions will need separately reviewed narrow grants
+and owner policies or a restricted server data layer. Do not use a service key
+in Expo. Review views, privileged functions and automatic grants for future
+tables separately. Account erasure and retention are separate changes.
+
+Before production approval
+1. Run node security/phase3/verify-server.cjs in the environment with the SAME
+   deployed Express database setting and installed postgres package. A development
+   shell alone cannot prove deployment parity. This checks the standard project
+   hostname or pooler login and queries only catalog metadata. Never share the
+   connection string. If it stops, investigate instead of granting BYPASSRLS.
+2. Run preflight.sql read-only in Forge App. Capture each result separately if
+   the editor only shows the last result. Require nine role/table rows, zero
+   policies, zero column ACLs, no forced RLS and expected ownership. Review views,
+   security-definer functions, other schema exposure and inherited permissions.
+   Save the generated emergency SQL privately. Never run this output routinely.
+3. Back up the three public application tables and their definitions using a
+   matching PostgreSQL client, direct or session pooler connection from Connect,
+   and an encrypted folder outside Git/cloud sync. Use the password prompt.
+   Example PowerShell from that folder, after verifying the host and login:
+
+   $dbHost = Read-Host 'Verified Forge database host'
+   $dbLogin = Read-Host 'Verified backup login'
+   $env:PGSSLMODE = 'require'
+   $archive = 'forge-public-' + (Get-Date -Format yyyyMMdd-HHmmss) + '.dump'
+   pg_dump -h $dbHost -p 5432 -U $dbLogin -d postgres -W -Fc -n public -f $archive
+   if ($LASTEXITCODE -ne 0) { throw 'Dump failed' }
+   pg_restore --list $archive
+   if ($LASTEXITCODE -ne 0) { throw 'Unreadable archive' }
+   Get-FileHash -Algorithm SHA256 $archive
+
+   Check all three TABLE DATA entries. Keep a protected second copy. This is
+   a public-schema backup only. It excludes Auth, external email and managed
+   storage. Never attach the dump to a chat or Git commit. Restore into a fresh,
+   isolated local database with compatible extensions, never the live project:
+
+   pg_restore -h 127.0.0.1 -p 5432 -U postgres -d phase3_empty -W --exit-on-error --single-transaction --no-owner --no-acl $archive
+
+   Compare table definitions and aggregate row counts at a quiet point, confirm
+   JSON readability and record the result. This data drill omits privileges.
+   Preserve preflight ACLs separately. Stop on any mismatch. Keep the time
+   between backup and containment short. No production dump or restore has run.
+4. Local rehearsal on synthetic data from repository root:
+   npm install --prefix .verification/phase3 --no-save --ignore-scripts --no-audit --no-fund @electric-sql/pglite@0.3.14
+   node security/phase3/rehearse.cjs
+   Passed locally. This covers SQL semantics, not hosted networking or actual
+   server permissions. Repeat on isolated staging with the real role model.
+
+Only after explicit production approval
+In a reviewed copy of containment.sql replace ONLY the SET LOCAL placeholder
+with the verified PostgreSQL role. Run the whole transaction as the table owner
+in the confirmed project. Never run selected lines. Errors abort the transaction.
+Issue ROLLBACK if the editor leaves it open. Recheck the first preflight results.
+Require RLS true and no effective anon/authenticated access on all three tables.
+Use dedicated test accounts to verify own workout sync, offline retry, custom
+exercise save/delete, feedback submission, admin-only review and cross-account
+isolation. Avoid real tester data. Check the old beta before any API switch.
+
+Recovery
+On failure before commit, rollback leaves access unchanged. After commit,
+prefer fixing the server role or narrowly restoring server access. Do not
+restore the data dump over live writes to undo an access change. The generated
+pre-change SQL is an emergency fallback only, requires independent approval,
+and would reopen prior exposure. Verify unchanged schema and ACL grantors first.
+Recheck all privileges and beta behavior after any recovery.
+
+References
+https://supabase.com/docs/guides/api/securing-your-api
+https://supabase.com/docs/guides/platform/backups
