@@ -54,7 +54,8 @@ export function AvailableEquipment({ buttonStyle, textStyle }: { buttonStyle: St
       <View style={[styles.modal, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }]} accessibilityViewIsModal>
         <Text accessibilityRole="header" style={styles.title}>Available Equipment</Text>
         <ScrollView contentContainerStyle={styles.content}>
-          <Text style={styles.help}>Choose the equipment you can use. Bodyweight and no-equipment exercises are always available. Clear all external equipment for bodyweight-only workouts.</Text>
+          <Text style={styles.help}>Choose the equipment you can use. Bodyweight and no-equipment exercises are available unless they need specific support equipment. Clear all external equipment for bodyweight-only workouts.</Text>
+          <Text style={styles.help}>Landmine means a complete anchored barbell setup. Ankle Anchor means a secure ankle restraint for Nordic curls. Some bodyweight movements need support equipment. Bench includes the appropriate flat or adjustable bench; step-ups need a stable bench or plyo box suitable for stepping.</Text>
           {loading && <ActivityIndicator accessibilityLabel="Loading equipment" color={Colors.primary} />}
           {!!error && <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>{error}</Text>}
           {!loading && !ready && <Pressable style={styles.control} accessibilityRole="button" onPress={() => void load()}><Text style={styles.controlText}>Retry loading equipment</Text></Pressable>}

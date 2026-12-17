@@ -3,7 +3,7 @@ export const EQUIPMENT_OPTIONS = [
   'Barbell', 'Dumbbells', 'Cable', 'Machine', 'Bodyweight', 'Kettlebell',
   'Medicine Ball', 'Jump Rope', 'Mat', 'Plyo Box', 'Battle Ropes', 'Ski Erg',
   'Sled', 'Rower', 'Assault Bike', 'Sandbag', 'Rings', 'Ab Wheel',
-  'Pull-Up Bar', 'Bench', 'Resistance Band', 'None',
+  'Pull-Up Bar', 'Bench', 'Resistance Band', 'None', 'Landmine', 'Ankle Anchor',
 ] as const;
 export type Equipment = typeof EQUIPMENT_OPTIONS[number];
 const aliases: Record<string, Equipment> = {

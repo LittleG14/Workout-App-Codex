@@ -10,7 +10,7 @@ const additionalRequirements: Record<string, string[]> = {
   e43: ['Pull-Up Bar'], e55: ['Bench'], e61: ['Bench'], e67: ['Bench'], e68: ['Bench'],
 };
 export function isExerciseEligible(
-  exercise: { id?: string; equipment: unknown }, preferences?: EquipmentPreferences,
+  exercise: { id?: string; equipment: unknown; requiredEquipment?: readonly (readonly string[])[] }, preferences?: EquipmentPreferences,
 ): boolean {
   if (preferences === undefined) return true; // Backward-compatible standalone generator API.
   const pref = validateEquipmentPreferences(preferences);
@@ -21,8 +21,13 @@ export function isExerciseEligible(
   let equipment = exercise.equipment;
   if (['c8', 'cm7'].includes(exercise.id ?? '') && equipment === 'Bike') equipment = 'Assault Bike';
   const requirements = [...equipment.split(/\s*[+&]\s*/), ...(additionalRequirements[exercise.id ?? ''] ?? [])];
-  return requirements.every(raw => {
+  const hasEquipment = (raw: string) => {
     const requirement = normalizeEquipment(raw);
     return requirement !== null && (isImplicitEquipment(requirement) || pref.availableEquipment.includes(requirement));
-  });
+  };
+  // Primary equipment and legacy apparatus remain mandatory. New groups allow
+  // explicit alternatives such as a suitable bench OR plyo box for step-ups.
+  const support = exercise.requiredEquipment;
+  return requirements.every(hasEquipment) && (support === undefined || (Array.isArray(support)
+    && support.every(group => Array.isArray(group) && group.length > 0 && group.some(hasEquipment))));
 }

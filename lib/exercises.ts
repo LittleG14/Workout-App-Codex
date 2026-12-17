@@ -1,5 +1,5 @@
 import { isExerciseEligible } from './equipment-eligibility';
-import type { EquipmentPreferences } from '../shared/equipment';
+import type { Equipment, EquipmentPreferences } from '../shared/equipment';
 import type { PlannedRoute } from './run-geometry';
 import type { RunNotificationType } from './run-milestones';
 import type { CircuitSession } from './circuit-session';
@@ -54,6 +54,8 @@ export interface Exercise {
   muscles: MuscleGroup[];
   category: ExerciseCategory;
   equipment: string;
+  /** Additional support equipment: every group is required; any item within a group suffices. */
+  requiredEquipment?: Equipment[][];
 }
 
 export interface WorkoutExercise {
@@ -353,6 +355,36 @@ export const WEIGHT_EXERCISES: Exercise[] = [
   { id: 'e68', name: 'Wide Grip Bench Press', muscles: ['chest', 'triceps'], category: 'compound', equipment: 'Barbell' },
   { id: 'e69', name: 'French Press', muscles: ['triceps'], category: 'isolation', equipment: 'Dumbbells' },
   { id: 'e70', name: 'Z Press', muscles: ['shoulders', 'abs'], category: 'compound', equipment: 'Dumbbell' },
+  { id: 'e71', name: 'Single-Arm Landmine Press', muscles: ['shoulders', 'triceps'], category: 'compound', equipment: 'Landmine' },
+  { id: 'e72', name: 'Half-Kneeling Landmine Press', muscles: ['shoulders', 'triceps', 'abs'], category: 'compound', equipment: 'Landmine' },
+  { id: 'e73', name: 'Meadows Row', muscles: ['back', 'biceps'], category: 'compound', equipment: 'Landmine' },
+  { id: 'e74', name: 'Landmine Squat', muscles: ['quads', 'glutes'], category: 'compound', equipment: 'Landmine' },
+  { id: 'e75', name: 'Landmine Reverse Lunge', muscles: ['quads', 'glutes'], category: 'compound', equipment: 'Landmine' },
+  { id: 'e76', name: 'Landmine Rotation', muscles: ['abs'], category: 'isolation', equipment: 'Landmine' },
+  { id: 'e77', name: 'Incline Barbell Bench Press', muscles: ['chest', 'triceps'], category: 'compound', equipment: 'Barbell', requiredEquipment: [['Bench']] },
+  { id: 'e78', name: 'Barbell Floor Press', muscles: ['chest', 'triceps'], category: 'compound', equipment: 'Barbell' },
+  { id: 'e79', name: 'Sumo Deadlift', muscles: ['hamstrings', 'glutes', 'quads', 'back'], category: 'compound', equipment: 'Barbell' },
+  { id: 'e80', name: 'Flat Dumbbell Bench Press', muscles: ['chest', 'triceps'], category: 'compound', equipment: 'Dumbbells', requiredEquipment: [['Bench']] },
+  { id: 'e81', name: 'Dumbbell Floor Press', muscles: ['chest', 'triceps'], category: 'compound', equipment: 'Dumbbells' },
+  { id: 'e82', name: 'Chest-Supported Dumbbell Row', muscles: ['back', 'biceps'], category: 'compound', equipment: 'Dumbbells', requiredEquipment: [['Bench']] },
+  { id: 'e83', name: 'Dumbbell Pullover', muscles: ['chest', 'back'], category: 'isolation', equipment: 'Dumbbells', requiredEquipment: [['Bench']] },
+  { id: 'e84', name: 'Goblet Squat', muscles: ['quads', 'glutes'], category: 'compound', equipment: 'Dumbbells' },
+  { id: 'e85', name: 'Dumbbell Romanian Deadlift', muscles: ['hamstrings', 'glutes'], category: 'compound', equipment: 'Dumbbells' },
+  { id: 'e86', name: 'Dumbbell Single-Leg Romanian Deadlift', muscles: ['hamstrings', 'glutes'], category: 'compound', equipment: 'Dumbbells' },
+  { id: 'e87', name: 'Dumbbell Step-Up', muscles: ['quads', 'glutes'], category: 'compound', equipment: 'Dumbbells', requiredEquipment: [['Bench', 'Plyo Box']] },
+  { id: 'e88', name: 'Dumbbell Reverse Lunge', muscles: ['quads', 'glutes'], category: 'compound', equipment: 'Dumbbells' },
+  { id: 'e89', name: 'Standing Dumbbell Calf Raise', muscles: ['calves'], category: 'isolation', equipment: 'Dumbbells' },
+  { id: 'e90', name: 'Suitcase Carry', muscles: ['abs', 'shoulders'], category: 'compound', equipment: 'Dumbbells' },
+  { id: 'e91', name: 'Overhead Cable Triceps Extension', muscles: ['triceps'], category: 'isolation', equipment: 'Cable' },
+  { id: 'e92', name: 'Cable Pull-Through', muscles: ['hamstrings', 'glutes'], category: 'compound', equipment: 'Cable' },
+  { id: 'e93', name: 'Pallof Press', muscles: ['abs'], category: 'isolation', equipment: 'Cable' },
+  { id: 'e94', name: 'Cable Wood Chop', muscles: ['abs'], category: 'isolation', equipment: 'Cable' },
+  { id: 'e95', name: 'Reverse Pec Deck', muscles: ['shoulders', 'back'], category: 'isolation', equipment: 'Machine' },
+  { id: 'e96', name: 'Hip Abduction Machine', muscles: ['glutes'], category: 'isolation', equipment: 'Machine' },
+  { id: 'e97', name: 'Hip Adduction Machine', muscles: ['quads', 'glutes'], category: 'isolation', equipment: 'Machine' },
+  { id: 'e98', name: 'Nordic Hamstring Curl', muscles: ['hamstrings'], category: 'isolation', equipment: 'Bodyweight', requiredEquipment: [['Ankle Anchor']] },
+  { id: 'e99', name: 'Side Plank', muscles: ['abs'], category: 'isolation', equipment: 'Bodyweight' },
+  { id: 'e100', name: 'Dead Bug', muscles: ['abs'], category: 'isolation', equipment: 'Bodyweight' },
 ];
 
 export const CIRCUIT_EXERCISES: Exercise[] = [
@@ -380,6 +412,18 @@ export const CIRCUIT_EXERCISES: Exercise[] = [
   { id: 'c22', name: 'Deadball Over Shoulder', muscles: ['full_body'], category: 'compound', equipment: 'Deadball' },
   { id: 'c23', name: 'Bar Facing Burpees', muscles: ['full_body'], category: 'compound', equipment: 'Barbell' },
   { id: 'c24', name: 'Clean & Jerk', muscles: ['full_body'], category: 'compound', equipment: 'Barbell' },
+  { id: 'c25', name: 'Burpee Broad Jumps', muscles: ['full_body'], category: 'compound', equipment: 'Bodyweight' },
+  { id: 'c26', name: 'Mountain Climbers', muscles: ['abs', 'shoulders'], category: 'compound', equipment: 'Bodyweight' },
+  { id: 'c27', name: 'Bear Crawl', muscles: ['full_body'], category: 'compound', equipment: 'Bodyweight' },
+  { id: 'c28', name: 'Shuttle Runs', muscles: ['quads', 'hamstrings', 'calves'], category: 'compound', equipment: 'Bodyweight' },
+  { id: 'c29', name: 'Dumbbell Thrusters', muscles: ['quads', 'glutes', 'shoulders', 'triceps'], category: 'compound', equipment: 'Dumbbells' },
+  { id: 'c30', name: 'Dumbbell Devil Press', muscles: ['full_body'], category: 'compound', equipment: 'Dumbbells' },
+  { id: 'c31', name: 'Kettlebell Clean and Press', muscles: ['full_body'], category: 'compound', equipment: 'Kettlebell' },
+  { id: 'c32', name: 'Kettlebell Front Rack Carry', muscles: ['abs', 'shoulders'], category: 'compound', equipment: 'Kettlebell' },
+  { id: 'c33', name: 'Box Step-Overs', muscles: ['quads', 'glutes'], category: 'compound', equipment: 'Plyo Box' },
+  { id: 'c34', name: 'Burpee Box Jump-Overs', muscles: ['full_body'], category: 'compound', equipment: 'Plyo Box' },
+  { id: 'c35', name: 'Single Unders', muscles: ['calves'], category: 'isolation', equipment: 'Jump Rope' },
+  { id: 'c36', name: 'Sandbag Bear-Hug Carry', muscles: ['full_body'], category: 'compound', equipment: 'Sandbag' },
 ];
 
 export const YOGA_CORE_POSES: Exercise[] = [
@@ -738,7 +782,7 @@ function generateCircuit(circuitStyle: CircuitStyle, duration: number, customExe
     flatExercises = blockExercises;
   } else {
     const hyroxStations: Exercise[] = shuffle([
-      ...allExercises.filter(e => ['Sled Push', 'Sled Pull', 'Rowing Machine', 'Farmers Carry', 'Ski Erg', 'Sandbag Lunges', 'Wall Balls', 'Burpees'].includes(e.name)),
+      ...allExercises.filter(e => ['Sled Push', 'Sled Pull', 'Rowing Machine', 'Farmers Carry', 'Ski Erg', 'Sandbag Lunges', 'Wall Balls', 'Burpee Broad Jumps'].includes(e.name)),
     ]);
     const stationCount = duration <= 30 ? 4 : duration <= 45 ? 6 : 8;
     const selected = hyroxStations.slice(0, stationCount);
